@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>夢想環境 3D 旗艦模擬器 Pro v3.0.1 — 寫實光影 × 全景建築 × 17 槽 GLB 自動掛載</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-DjEaSp2G.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-BLnaLPGF.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-JOA6nRlc.css">
+</head>
+<body>
+
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container"></div>
+  <div id="crosshair"></div>
+  <div id="labels-layer"></div>
+  <div id="hover-tip"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="glass px-4 py-2 rounded-full text-xs font-medium text-cyan-200 opacity-0">
+    提示訊息
+  </div>
+
+  <!-- Clean Fullscreen Restore Pill -->
+  <button id="btn-exit-clean" class="fixed top-3 right-3 z-50 glass btn-pill px-3 py-1.5 rounded-full text-xs font-semibold text-cyan-200 border border-cyan-400/50 items-center gap-1.5" style="top: calc(10px + env(safe-area-inset-top));">
+    👁️ 顯示介面
+  </button>
+
+  <!-- Top HUD Bar (Desktop full bar; Mobile ultra-slim single row) -->
+  <header id="top-hud" class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none transition-all duration-200">
+    <!-- Desktop Brand -->
+    <div class="desktop-only glass rounded-2xl px-3.5 py-2 flex items-center gap-3 pointer-events-auto">
+      <div class="w-9 h-8 rounded-xl bg-gradient-to-br from-amber-300 via-violet-500 to-cyan-400 flex items-center justify-center text-[10px] font-extrabold text-slate-950 shadow-lg">
+        v3.0.1
+      </div>
+      <div>
+        <div class="text-sm font-bold tracking-wide text-white leading-tight">夢想環境 3D 旗艦模擬器 Pro v3.0.1</div>
+        <div class="text-[11px] text-slate-400">寫實 PBR 光影 × 完整建築器材 × 17 槽靜態/IndexedDB .GLB</div>
+      </div>
+    </div>
+
+    <!-- Desktop Controls -->
+    <div class="desktop-only glass rounded-2xl px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 pointer-events-auto">
+      <button id="mode-studio" class="mode-studio-btn btn-pill active px-2.5 py-1 rounded-xl text-xs font-medium border border-white/10">🎙️ 暖木錄音室</button>
+      <button id="mode-gaming" class="mode-gaming-btn btn-pill px-2.5 py-1 rounded-xl text-xs font-medium border border-white/10">🎮 賽博電競 RGB</button>
+
+      <div class="w-px h-5 bg-white/15 mx-0.5"></div>
+
+      <!-- Motorized Right Panoramic Window & Time of Day -->
+      <button id="btn-window-toggle" class="win-toggle-btn btn-pill active px-2.5 py-1 rounded-xl text-xs font-medium border border-amber-300/40 text-amber-100" title="控制右側電動聲學隔音木格柵開合 (快捷鍵 G)">🪟 開窗</button>
+      <div class="flex items-center gap-1 bg-black/30 p-0.5 rounded-xl border border-white/10" title="窗外時段與自然光影（與室內模式獨立共存）">
+        <button data-time="day" class="time-btn btn-pill active px-2 py-0.5 rounded-lg text-[11px] font-medium border border-transparent">☀️ 白天</button>
+        <button data-time="sunset" class="time-btn btn-pill px-2 py-0.5 rounded-lg text-[11px] font-medium border border-transparent">🌅 黃昏</button>
+        <button data-time="night" class="time-btn btn-pill px-2 py-0.5 rounded-lg text-[11px] font-medium border border-transparent">🌙 夜晚</button>
+      </div>
+
+      <div class="w-px h-5 bg-white/15 mx-0.5"></div>
+
+      <!-- RGB Swatches -->
+      <div class="flex items-center gap-1.5 px-1" title="電競 RGB 燈效主題">
+        <button data-rgb="gold" class="rgb-dot w-4 h-4 rounded-full bg-amber-300 opacity-75 hover:opacity-100 cursor-pointer" title="黑金奢華"></button>
+        <button data-rgb="purple" class="rgb-dot w-4 h-4 rounded-full bg-purple-500 ring-2 ring-white/80 cursor-pointer" title="賽博紫"></button>
+        <button data-rgb="cyan" class="rgb-dot w-4 h-4 rounded-full bg-cyan-400 opacity-75 hover:opacity-100 cursor-pointer" title="霓虹青"></button>
+        <button data-rgb="crimson" class="rgb-dot w-4 h-4 rounded-full bg-rose-500 opacity-75 hover:opacity-100 cursor-pointer" title="緋紅電競"></button>
+        <button data-rgb="aurora" class="rgb-dot w-4 h-4 rounded-full bg-gradient-to-tr from-fuchsia-500 via-cyan-400 to-emerald-400 opacity-75 hover:opacity-100 cursor-pointer" title="極光流光"></button>
+      </div>
+
+      <div class="w-px h-5 bg-white/15 mx-0.5"></div>
+
+      <button id="btn-quality" class="quality-btn btn-pill px-2.5 py-1 rounded-xl text-xs font-medium border border-emerald-400/40 text-emerald-200" title="切換效能畫質（流暢 / 均衡 / 極致）">⚖️ 均衡</button>
+      <span id="fps-badge" class="font-mono text-[10px] text-emerald-300/90 px-1.5 py-0.5 rounded-lg bg-black/35 border border-white/10">60 FPS</span>
+      <button id="btn-waves" class="waves-btn btn-pill px-2.5 py-1 rounded-xl text-xs font-medium border border-white/10">🌊 聲波</button>
+      <button id="btn-nav-mode" class="nav-mode-btn btn-pill px-2.5 py-1 rounded-xl text-xs font-medium border border-cyan-400/40 text-cyan-200">🚶 漫遊 (F)</button>
+      <button class="ai-open-btn btn-pill px-2.5 py-1 rounded-xl text-xs font-medium border border-amber-400/40 text-amber-200" title="開啟 Gemini AI 工作室導演">✨ AI 導演</button>
+      <button id="btn-clean-ui" class="clean-ui-btn btn-pill px-2 py-1 rounded-xl text-xs font-medium border border-white/10" title="隱藏所有面板純淨欣賞 3D">👁️</button>
+      <button id="btn-toggle-drawer" class="drawer-toggle-btn btn-pill active px-2.5 py-1 rounded-xl text-xs font-medium border border-white/15">🎛️ 控制台</button>
+    </div>
+
+    <!-- Mobile Ultra-Slim Single-Row Bar -->
+    <div class="mobile-only w-full glass rounded-2xl px-2 py-1.5 items-center justify-between gap-1 pointer-events-auto">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="px-1.5 py-0.5 rounded-lg bg-gradient-to-br from-amber-300 via-violet-500 to-cyan-400 text-[10px] font-extrabold text-slate-950 shrink-0">v3.0.1</span>
+        <span id="fps-badge-m" class="font-mono text-[10px] text-emerald-300 shrink-0">60fps</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button class="win-toggle-btn btn-pill active px-2 py-1 rounded-xl text-[11px] font-medium border border-amber-300/40 text-amber-100">🪟 開窗</button>
+        <button id="btn-mobile-time" class="btn-pill px-2 py-1 rounded-xl text-[11px] font-medium border border-white/15">☀️</button>
+        <button class="quality-btn btn-pill px-2 py-1 rounded-xl text-[11px] font-medium border border-emerald-400/40 text-emerald-200">⚡ 流暢</button>
+        <button id="btn-mobile-more" class="btn-pill px-2 py-1 rounded-xl text-[11px] font-medium border border-white/15">⚙️ 更多</button>
+        <button class="drawer-toggle-btn btn-pill px-2 py-1 rounded-xl text-[11px] font-medium border border-violet-400/45 text-violet-200">🎛️</button>
+        <button class="clean-ui-btn btn-pill px-2 py-1 rounded-xl text-[11px] font-medium border border-white/15" title="隱藏介面">👁️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Collapsible More Menu (Only appears when tapping ⚙️ 更多) -->
+  <div id="mobile-more-menu" class="mobile-only hidden fixed right-2 z-40 glass rounded-2xl p-3 flex-col gap-2.5 w-[270px] max-w-[92vw]" style="top: calc(56px + env(safe-area-inset-top));">
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-bold text-cyan-200">⚙️ 燈光氛圍與互動工具</span>
+      <button id="btn-close-more" class="px-2 py-0.5 rounded-lg bg-white/10 text-[11px] text-slate-300">✕</button>
+    </div>
+    <div class="grid grid-cols-2 gap-1.5">
+      <button class="mode-studio-btn btn-pill active py-1.5 rounded-xl text-[11px] font-medium border border-white/10">🎙️ 暖木錄音室</button>
+      <button class="mode-gaming-btn btn-pill py-1.5 rounded-xl text-[11px] font-medium border border-white/10">🎮 賽博電競 RGB</button>
+    </div>
+    <div class="grid grid-cols-3 gap-1 bg-black/30 p-1 rounded-xl border border-white/10">
+      <button data-time="day" class="time-btn btn-pill active py-1 rounded-lg text-[11px] font-medium">☀️ 白天</button>
+      <button data-time="sunset" class="time-btn btn-pill py-1 rounded-lg text-[11px] font-medium">🌅 黃昏</button>
+      <button data-time="night" class="time-btn btn-pill py-1 rounded-lg text-[11px] font-medium">🌙 夜晚</button>
+    </div>
+    <div class="flex items-center justify-between px-1">
+      <span class="text-[11px] text-slate-300">RGB 主題</span>
+      <div class="flex items-center gap-2">
+        <button data-rgb="gold" class="rgb-dot w-5 h-5 rounded-full bg-amber-300 opacity-75 cursor-pointer"></button>
+        <button data-rgb="purple" class="rgb-dot w-5 h-5 rounded-full bg-purple-500 ring-2 ring-white/80 cursor-pointer"></button>
+        <button data-rgb="cyan" class="rgb-dot w-5 h-5 rounded-full bg-cyan-400 opacity-75 cursor-pointer"></button>
+        <button data-rgb="crimson" class="rgb-dot w-5 h-5 rounded-full bg-rose-500 opacity-75 cursor-pointer"></button>
+        <button data-rgb="aurora" class="rgb-dot w-5 h-5 rounded-full bg-gradient-to-tr from-fuchsia-500 via-cyan-400 to-emerald-400 opacity-75 cursor-pointer"></button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-1.5">
+      <button class="waves-btn btn-pill py-1.5 rounded-xl text-[11px] font-medium border border-white/10">🌊 聲波傳導</button>
+      <button class="nav-mode-btn btn-pill py-1.5 rounded-xl text-[11px] font-medium border border-cyan-400/40 text-cyan-200">🚶 第一人稱漫遊</button>
+      <button class="ai-open-btn btn-pill py-1.5 rounded-xl text-[11px] font-medium border border-amber-400/40 text-amber-200 col-span-2">✨ Gemini AI 工作室導演</button>
+    </div>
+  </div>
+
+  <!-- FPS Roaming HUD -->
+  <div id="fps-hud" class="fixed top-20 left-3 z-30 glass rounded-2xl p-3 hidden space-y-2 max-w-[295px] transition-all duration-200">
+    <div class="flex items-center justify-between gap-2">
+      <div class="text-xs font-bold text-cyan-300">🚶 第一人稱絲滑漫遊</div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-fps-reset" class="px-2 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/35 cursor-pointer">
+          ↺ 回入口
+        </button>
+        <button id="btn-fps-exit" class="px-2 py-1 rounded-lg bg-rose-500/25 border border-rose-400/40 text-[11px] font-semibold text-rose-200 cursor-pointer">
+          ✕ 退出
+        </button>
+      </div>
+    </div>
+    <div class="fps-desktop-keys text-[11px] text-slate-300 leading-relaxed">
+      WASD 移動｜按住滑鼠拖曳轉頭｜Shift 加速｜展開機箱後依然可自由走近觀察！
+    </div>
+    <div class="mobile-only text-[11px] text-slate-300">
+      左下方向鍵移動｜右側空白處單指滑動轉頭
+    </div>
+    <div class="fps-desktop-keys flex items-end gap-3 pt-0.5">
+      <div class="flex flex-col items-center gap-1">
+        <div id="hud-KeyW" class="key-cap">W</div>
+        <div class="flex gap-1">
+          <div id="hud-KeyA" class="key-cap">A</div>
+          <div id="hud-KeyS" class="key-cap">S</div>
+          <div id="hud-KeyD" class="key-cap">D</div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <div id="hud-Shift" class="key-cap !w-14 !text-[10px]">SHIFT</div>
+        <div class="text-[10px] text-slate-400">Q / E 可平順轉向</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Touch Virtual D-Pad (Visible only in FPS mode on mobile) -->
+  <div id="mobile-vpad" class="hidden fixed left-3 z-40 flex-col items-center gap-1.5 pointer-events-auto" style="bottom: calc(68px + env(safe-area-inset-bottom));">
+    <button class="vpad-btn" data-vkey="KeyW">▲</button>
+    <div class="flex items-center gap-1.5">
+      <button class="vpad-btn" data-vkey="KeyA">◀</button>
+      <button class="vpad-btn" data-vkey="KeyS">▼</button>
+      <button class="vpad-btn" data-vkey="KeyD">▶</button>
+    </div>
+  </div>
+
+  <!-- Right Collapsible Interactive Control Drawer (Bottom Sheet on Mobile) -->
+  <aside id="control-drawer" class="fixed top-20 right-3 bottom-20 w-[345px] max-w-[92vw] z-30 glass rounded-2xl flex flex-col overflow-hidden transition-transform duration-300">
+    <!-- Mobile Sheet Header Handle -->
+    <div class="mobile-only items-center justify-between px-3 py-1.5 border-b border-white/10 bg-black/40 shrink-0">
+      <div class="w-10 h-1 rounded-full bg-white/25 mx-auto absolute left-1/2 -translate-x-1/2 top-1.5"></div>
+      <span class="text-[11px] font-bold text-slate-200">🎛️ 互動控制台</span>
+      <button id="btn-drawer-close" class="px-2.5 py-0.5 rounded-lg bg-white/10 text-[11px] font-semibold text-cyan-200">✕ 收合畫面</button>
+    </div>
+    <!-- 5 Clean Tabs -->
+    <div class="grid grid-cols-5 gap-1 p-1.5 border-b border-white/10 bg-black/30 text-[11px] font-semibold shrink-0">
+      <button data-tab="pc" class="drawer-tab active py-1.5 rounded-lg bg-violet-600/85 text-white cursor-pointer whitespace-nowrap">🖥️ 主機</button>
+      <button data-tab="mixer" class="drawer-tab py-1.5 rounded-lg text-slate-300 hover:bg-white/10 cursor-pointer whitespace-nowrap">🎛️ 混音</button>
+      <button data-tab="mpc" class="drawer-tab py-1.5 rounded-lg text-slate-300 hover:bg-white/10 cursor-pointer whitespace-nowrap">🥁 MPC</button>
+      <button data-tab="glb" class="drawer-tab py-1.5 rounded-lg text-cyan-300 hover:bg-white/10 cursor-pointer whitespace-nowrap">📦 3D</button>
+      <button data-tab="ai" class="drawer-tab py-1.5 rounded-lg text-amber-300 hover:bg-white/10 cursor-pointer whitespace-nowrap">✨ AI</button>
+    </div>
+
+    <!-- Tab Panels -->
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs">
+
+      <!-- TAB 1: PC 3D Exploded View -->
+      <div id="tab-pc" class="tab-panel space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm text-white">MSI MEG MAESTRO 900R</div>
+            <div class="text-[11px] text-amber-300/90">雙卡 128GB VRAM｜Ultra PBR 正向分層拆解</div>
+          </div>
+          <button id="btn-focus-pc" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/35 cursor-pointer">拉近特寫</button>
+        </div>
+
+        <div class="glass-light rounded-xl p-3 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-slate-200">正向分層展開 (Explode)</span>
+            <span id="explode-val" class="font-mono text-cyan-300 font-bold">0%</span>
+          </div>
+          <input id="explode-slider" type="range" min="0" max="100" value="0" class="w-full accent-cyan-400 cursor-pointer" />
+          <div class="flex gap-2 pt-1">
+            <button id="btn-explode-toggle" class="flex-1 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 font-semibold text-white shadow cursor-pointer">✨ 一鍵展開 / 收合</button>
+            <button id="btn-labels-toggle" class="px-3 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 hover:bg-cyan-500/35 font-semibold cursor-pointer">🏷️ 標籤: 開</button>
+          </div>
+        </div>
+
+        <div class="glass-light rounded-xl p-3 space-y-2">
+          <div class="font-semibold text-slate-200">⚡ 三段負載與散熱風道模擬</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-load="idle" class="load-btn active py-1.5 rounded-lg bg-emerald-600/80 text-white font-medium text-[11px] cursor-pointer">待機<br>158W</button>
+            <button data-load="game" class="load-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-medium text-[11px] cursor-pointer">5K2K 遊戲<br>870W</button>
+            <button data-load="ai" class="load-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-medium text-[11px] cursor-pointer">雙卡 AI<br>1321W</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+            <div class="bg-black/40 rounded-lg p-2">
+              <div class="text-slate-400 text-[10px]">整機市電功耗</div>
+              <div id="tel-watt" class="text-emerald-400 font-bold text-sm">158 W</div>
+            </div>
+            <div class="bg-black/40 rounded-lg p-2">
+              <div class="text-slate-400 text-[10px]">9950X3D2 / 顯卡溫度</div>
+              <div id="tel-temp" class="text-cyan-300 font-bold text-sm">42°C / 36°C</div>
+            </div>
+            <div class="bg-black/40 rounded-lg p-2">
+              <div class="text-slate-400 text-[10px]">VRAM 佔用 (128GB)</div>
+              <div id="tel-vram" class="text-violet-300 font-bold text-sm">6.4 / 128 GB</div>
+            </div>
+            <div class="bg-black/40 rounded-lg p-2">
+              <div class="text-slate-400 text-[10px]">即時效能狀態</div>
+              <div id="tel-perf" class="text-amber-300 font-bold text-sm">靜音待機</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-light rounded-xl p-3 space-y-1.5 border-cyan-400/30">
+          <div class="text-[11px] text-cyan-300 font-semibold">🔍 零件檢視器（展開後點擊 3D 零件）</div>
+          <div id="part-name" class="font-bold text-sm text-white">尚未選取零件</div>
+          <div id="part-spec" class="text-slate-300 leading-relaxed text-[11px]">展開後所有零件將依序向玻璃外側分層排列，包含 X870E GODLIKE 金龍裝甲、AM5 9950X3D2、4× Trident Z5 Neo RGB、三風扇 RTX 5090、曜石黑香檳金 RTX PRO 6000 Max-Q、雙 Gen5 SSD 與 1600W 虹彩電源。</div>
+          <div id="part-price" class="text-amber-300 font-mono font-bold text-xs"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Hands-on Mixer, Apollo X4, LG Screen & NAS -->
+      <div id="tab-mixer" class="tab-panel hidden space-y-3">
+        <!-- Rotary Knobs -->
+        <div class="glass-light rounded-xl p-3 space-y-2">
+          <div class="font-bold text-white">UA Apollo X4 Gen 2 旋鈕與濾波</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="knob-wrap">
+              <div class="knob" data-param="volume" data-val="0.78"><div class="knob-indicator"></div></div>
+              <span class="text-[10px] text-slate-300">Monitor 音量</span>
+              <span id="val-volume" class="text-[10px] font-mono text-cyan-300">-5.0 dB</span>
+            </div>
+            <div class="knob-wrap">
+              <div class="knob" data-param="gain" data-val="0.5"><div class="knob-indicator"></div></div>
+              <span class="text-[10px] text-slate-300">Low EQ 低頻</span>
+              <span id="val-gain" class="text-[10px] font-mono text-cyan-300">0.0 dB</span>
+            </div>
+            <div class="knob-wrap">
+              <div class="knob" data-param="filter" data-val="0.7"><div class="knob-indicator"></div></div>
+              <span class="text-[10px] text-slate-300">High 濾波</span>
+              <span id="val-filter" class="text-[10px] font-mono text-cyan-300">9.2 kHz</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SSL UF8 Faders -->
+        <div class="glass-light rounded-xl p-3 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-slate-200">SSL UF8 電動推桿 (同步 3D)</span>
+            <span class="text-[10px] text-emerald-400 font-mono">● LIVE VU</span>
+          </div>
+          <div class="flex items-end justify-between gap-1 pt-1">
+            <div class="flex flex-col items-center gap-1"><input type="range" class="fader-v" data-fader="0" min="0" max="100" value="82" /><span class="text-[9px] text-slate-400">KICK</span></div>
+            <div class="flex flex-col items-center gap-1"><input type="range" class="fader-v" data-fader="1" min="0" max="100" value="75" /><span class="text-[9px] text-slate-400">SNR</span></div>
+            <div class="flex flex-col items-center gap-1"><input type="range" class="fader-v" data-fader="2" min="0" max="100" value="65" /><span class="text-[9px] text-slate-400">HAT</span></div>
+            <div class="flex flex-col items-center gap-1"><input type="range" class="fader-v" data-fader="3" min="0" max="100" value="80" /><span class="text-[9px] text-slate-400">808</span></div>
+            <div class="flex flex-col items-center gap-1"><input type="range" class="fader-v" data-fader="4" min="0" max="100" value="72" /><span class="text-[9px] text-slate-400">KEYS</span></div>
+            <div class="flex flex-col items-center gap-1"><input type="range" class="fader-v" data-fader="5" min="0" max="100" value="88" /><span class="text-[9px] text-slate-400">MST</span></div>
+            <div class="flex gap-1 h-[82px] items-end pl-1">
+              <div class="w-2.5 h-full bg-black/50 rounded overflow-hidden flex items-end">
+                <div id="vu-l" class="w-full bg-gradient-to-t from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75" style="height: 15%"></div>
+              </div>
+              <div class="w-2.5 h-full bg-black/50 rounded overflow-hidden flex items-end">
+                <div id="vu-r" class="w-full bg-gradient-to-t from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75" style="height: 15%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LG 45" OLED Screen Switcher -->
+        <div class="glass-light rounded-xl p-3 space-y-1.5">
+          <div class="font-bold text-white">📺 LG 45GX950A-B 曲面螢幕模式</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-scr="daw" class="scr-btn active py-1.5 rounded-lg bg-violet-600/80 text-white font-semibold text-[11px] cursor-pointer">🎼 5K2K DAW</button>
+            <button data-scr="game" class="scr-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-semibold text-[11px] cursor-pointer">🏎️ 330Hz 遊戲</button>
+            <button data-scr="ai" class="scr-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-semibold text-[11px] cursor-pointer">🤖 128GB AI</button>
+            <button data-scr="promo" class="scr-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-semibold text-[11px] cursor-pointer">✨ UltraGear 宣傳</button>
+          </div>
+        </div>
+
+        <!-- Synology NAS Drive Tray -->
+        <button id="btn-nas-toggle" class="w-full py-2 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 hover:bg-amber-500/35 font-semibold cursor-pointer">
+          💾 拉出 / 推入 Synology NAS 6 顆 WD 金標硬碟
+        </button>
+      </div>
+
+      <!-- TAB 3: AKAI MPC LIVE III & Nord Stage 4 -->
+      <div id="tab-mpc" class="tab-panel hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm text-white">AKAI MPC LIVE III</div>
+            <div class="text-[11px] text-slate-400">16 顆 RGB 鼓墊即時取樣發聲</div>
+          </div>
+          <button id="btn-beat-toggle" class="px-3 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-semibold text-[11px] cursor-pointer">▶ 示範節拍</button>
+        </div>
+        <div id="mpc-grid" class="grid grid-cols-4 gap-2"></div>
+        <div class="glass-light rounded-xl p-2.5 space-y-1.5">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-rose-400">🎹 Nord Stage 4 — Rhodes 和弦</span>
+            <span class="text-[10px] text-slate-400">點擊琴鍵試彈</span>
+          </div>
+          <div id="nord-keys" class="flex gap-1 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Custom 3D Model (.glb / .gltf) Replacer + IndexedDB Permanent Storage + Static public/models Auto-Mount -->
+      <div id="tab-glb" class="tab-panel hidden space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm text-cyan-300">📦 全室 3D 模型匯入 (.glb)</div>
+            <div class="text-[11px] text-slate-400">支援 Tripo3D / Draco 壓縮、public/models/ 自動掛載與 IndexedDB 永久記憶！</div>
+          </div>
+        </div>
+
+        <!-- IndexedDB Local Memory + Static Asset Status Bar -->
+        <div class="glass-light rounded-xl px-3 py-2 flex items-center justify-between gap-2 border-cyan-400/25">
+          <div class="space-y-0.5">
+            <div class="text-[10px] text-slate-400">💾 本機永久記憶 ＋ 📁 靜態自動掛載</div>
+            <div class="text-[11px] font-mono text-cyan-200 font-semibold">
+              <span id="glb-db-count">0 / 17</span> 槽位｜<span id="glb-db-size">0.00 MB</span>
+            </div>
+            <div id="glb-static-summary" class="text-[10px] text-amber-300/80 font-mono">📁 public/models/: 0 槽啟用</div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <button id="glb-clear-all-btn" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 hover:bg-rose-500/35 font-semibold text-[10px] whitespace-nowrap cursor-pointer">
+              🗑️ 清除全部記憶
+            </button>
+            <button id="glb-reload-static-btn" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 hover:bg-amber-500/30 font-semibold text-[10px] whitespace-nowrap cursor-pointer">
+              🔄 掃描靜態資產
+            </button>
+          </div>
+        </div>
+
+        <!-- Cross-Device Backup & Migration Controls (JSON Params + Full .ds3dpack Bundle) -->
+        <div class="glass-light rounded-xl p-2.5 space-y-2 border-violet-400/30">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-violet-200">🚚 跨裝置搬家與升級備份</span>
+            <span class="text-[10px] text-slate-400">免重拖・離線可用</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="glb-export-json-btn" class="py-1.5 px-2 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 hover:bg-cyan-500/30 font-semibold text-[10px] cursor-pointer">
+              📤 匯出純參數 JSON
+            </button>
+            <button id="glb-import-json-btn" class="py-1.5 px-2 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 hover:bg-cyan-500/30 font-semibold text-[10px] cursor-pointer">
+              📥 匯入純參數 JSON
+            </button>
+            <button id="glb-export-pack-btn" class="py-1.5 px-2 rounded-lg bg-violet-500/25 border border-violet-400/45 text-violet-100 hover:bg-violet-500/40 font-semibold text-[10px] cursor-pointer">
+              📦 匯出完整備份包
+            </button>
+            <button id="glb-import-pack-btn" class="py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 hover:bg-emerald-500/35 font-semibold text-[10px] cursor-pointer">
+              📂 匯入完整備份包
+            </button>
+          </div>
+          <div id="glb-backup-status" class="hidden text-[10px] text-amber-200 font-mono bg-black/35 rounded-lg px-2 py-1 truncate"></div>
+          <div class="text-[10px] text-slate-400 leading-snug">
+            純參數(.json)亦可存為 <code class="text-cyan-300">public/models/presets.json</code> 隨專案自動套用；完整備份包(.ds3dpack)含所有已匯入 .glb＋參數。
+          </div>
+          <input id="glb-import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          <input id="glb-import-pack-input" type="file" class="hidden" />
+        </div>
+
+        <!-- Step 1: Slot Selection & Dropzone -->
+        <div class="glass-light rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-semibold text-slate-200">1. 選擇替換器材槽位（17 槽）</label>
+            <button id="glb-focus-slot-btn" class="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/35 text-[10px] font-semibold cursor-pointer">
+              🎯 鏡頭對準
+            </button>
+          </div>
+          <select id="glb-slot-select" class="w-full bg-slate-900/90 border border-white/20 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+            <optgroup label="🪑 主控桌與雙卡工作站">
+              <option value="chair">Marsrhino Spyder Rs 電競椅</option>
+              <option value="pc">MSI MEG MAESTRO 900R 雙卡主機</option>
+              <option value="monitor">LG 45GX950A-B 45吋曲面螢幕</option>
+            </optgroup>
+            <optgroup label="🔊 成對喇叭與低頻陷阱（單檔自動左右同步）">
+              <option value="genelecPair">Genelec 8361A+W371A（一對自動同步）</option>
+              <option value="amphionPair">Amphion Krypton3X（一對自動同步）</option>
+              <option value="avaaPair">PSI Audio AVAA C214（一對自動同步）</option>
+            </optgroup>
+            <optgroup label="🎹 左側音樂創作與靜電耳機區">
+              <option value="mpc">AKAI MPC LIVE III 編曲機</option>
+              <option value="nord">Nord Stage 4 88鍵合成器</option>
+              <option value="bhse">HeadAmp BHSE 靜電耳擴</option>
+              <option value="crbn2">Audeze CRBN2 靜電耳機</option>
+            </optgroup>
+            <optgroup label="💎 前方 Hi-End 兩聲道機架">
+              <option value="diablo">Gryphon Diablo 333 旗艦綜擴</option>
+              <option value="nadac">Master Fidelity NADAC C/D</option>
+              <option value="p20">PS Audio Power Plant P20</option>
+            </optgroup>
+            <optgroup label="🛋️ 後方沙發、NAS 與人聲錄音間">
+              <option value="sofa">後方皇帝位皮沙發</option>
+              <option value="nas">Synology DS1823xs+ NAS</option>
+              <option value="micC800G">SONY C-800G 真空管麥克風</option>
+              <option value="micM49V">Neumann M 49 V 真空管麥克風</option>
+            </optgroup>
+          </select>
+
+          <div id="glb-pair-hint" class="hidden text-[10px] text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1">
+            ✨ 成對同步模式：拖入單支 .glb 將自動 clone 套用至左右兩側，X 位移與水平旋轉將採對稱鏡像連動。
+          </div>
+
+          <div id="glb-dropzone" class="dropzone rounded-xl p-3.5 text-center cursor-pointer mt-1.5">
+            <div class="text-lg mb-0.5">📂</div>
+            <div class="text-xs font-semibold text-cyan-200">拖曳 .glb / .gltf 檔案到此處</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">匯入後自動存入 IndexedDB 本機永久記憶（建議單檔 1~5 MB、Draco 壓縮）</div>
+            <input id="glb-file-input" type="file" accept=".glb,.gltf" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Step 2: Transform Alignment (Scale, RotY, XYZ Offset) -->
+        <div class="glass-light rounded-xl p-3 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <span class="font-semibold text-slate-200">2. 空間對齊與位移微調</span>
+            <span id="glb-status" class="text-[10px] text-slate-400 truncate max-w-[140px]">目前使用內建模型</span>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-300">縮放比例 (Scale)</span>
+              <span id="glb-scale-val" class="font-mono text-cyan-300">1.00×</span>
+            </div>
+            <input id="glb-scale" type="range" min="0.3" max="2.5" step="0.05" value="1" class="w-full accent-cyan-400 cursor-pointer" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-300">水平旋轉 (Rotation Y)</span>
+              <span id="glb-rot-val" class="font-mono text-cyan-300">0°</span>
+            </div>
+            <input id="glb-rot" type="range" min="-180" max="180" step="5" value="0" class="w-full accent-cyan-400 cursor-pointer" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[10px]">
+                <span class="text-slate-300">X 左右</span>
+                <span id="glb-posx-val" class="font-mono text-cyan-300">0.00m</span>
+              </div>
+              <input id="glb-posx" type="range" min="-0.8" max="0.8" step="0.01" value="0" class="w-full accent-cyan-400 cursor-pointer" />
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[10px]">
+                <span class="text-slate-300">Y 高度</span>
+                <span id="glb-posy-val" class="font-mono text-cyan-300">0.00m</span>
+              </div>
+              <input id="glb-posy" type="range" min="-0.6" max="0.6" step="0.01" value="0" class="w-full accent-cyan-400 cursor-pointer" />
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex justify-between text-[10px]">
+                <span class="text-slate-300">Z 前後</span>
+                <span id="glb-posz-val" class="font-mono text-cyan-300">0.00m</span>
+              </div>
+              <input id="glb-posz" type="range" min="-0.8" max="0.8" step="0.01" value="0" class="w-full accent-cyan-400 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: PBR Material Fine-Tuning (Tripo3D Compensation) -->
+        <div class="glass-light rounded-xl p-3 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-slate-200">3. PBR 材質補償（修 Tripo3D 偏暗/反光）</span>
+            <button id="glb-reset-params-btn" class="text-[10px] text-cyan-300 hover:underline cursor-pointer">參數歸零</button>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-300">亮度增益 (Brightness / Color Gain)</span>
+              <span id="glb-bright-val" class="font-mono text-amber-300">1.00×</span>
+            </div>
+            <input id="glb-bright" type="range" min="0.4" max="2.2" step="0.05" value="1" class="w-full accent-amber-400 cursor-pointer" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-300">粗糙度偏移 (Roughness Offset)</span>
+              <span id="glb-rough-val" class="font-mono text-amber-300">+0.00</span>
+            </div>
+            <input id="glb-rough" type="range" min="-0.5" max="0.5" step="0.05" value="0" class="w-full accent-amber-400 cursor-pointer" />
+          </div>
+          <button id="glb-reset-btn" class="w-full py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 hover:bg-rose-500/35 font-semibold text-[11px] cursor-pointer mt-1">
+            ↺ 還原此槽位為預設模型
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 5: Gemini AI Studio Director & Gear Advisor -->
+      <div id="tab-ai" class="tab-panel hidden flex-col gap-2.5 h-full min-h-0">
+        <!-- Header & Auth Status -->
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-amber-200 truncate">✨ AI 工作室導演</div>
+            <div class="text-[10px] text-slate-400 truncate">Gemini Helium · 工具控制 × 視覺診斷</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span id="ai-conn-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 whitespace-nowrap">檢查中…</span>
+            <button id="ai-key-toggle" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] text-slate-200 border border-white/15 cursor-pointer" title="設定 Gemini API Key">🔑</button>
+            <button id="ai-reset-btn" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] text-slate-200 border border-white/15 cursor-pointer" title="開新對話">↺</button>
+          </div>
+        </div>
+
+        <!-- Collapsible BYOK Key Settings -->
+        <div id="ai-key-panel" class="hidden glass-light rounded-xl p-2.5 space-y-2 border-amber-400/30 shrink-0">
+          <div class="text-[10px] text-slate-300 leading-snug">
+            開發時可於 <code class="text-cyan-300">.env.local</code> 設定 <code class="text-cyan-300">GEMINI_API_KEY</code>；靜態部署或單檔版可在此輸入金鑰（僅存於本機 <code class="text-cyan-300">localStorage</code>）。
+          </div>
+          <div class="flex gap-1.5">
+            <input id="ai-api-key-input" type="password" placeholder="貼上 Gemini API Key..." autocomplete="off" class="ai-selectable flex-1 min-w-0 bg-slate-950/90 border border-white/20 rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-amber-400" />
+            <button id="ai-key-save" class="px-2.5 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 hover:bg-amber-500/40 text-[10px] font-semibold cursor-pointer whitespace-nowrap">儲存</button>
+            <button id="ai-key-clear" class="px-2 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 hover:bg-rose-500/35 text-[10px] font-semibold cursor-pointer whitespace-nowrap">清除</button>
+          </div>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 shrink-0" style="touch-action: pan-x;">
+          <button class="ai-quick-btn" data-prompt="切換成夜晚賽博紫電競模式，開窗賞景，並拉出聲波傳導">🌙 夜晚賽博模式</button>
+          <button class="ai-quick-btn" data-prompt="把雙卡主機拆解展開到 100%，切到雙卡 AI 1321W 負載，鏡頭飛近主機並檢查 UPS #1 負載餘裕">🖥️ 展開雙卡 AI</button>
+          <button class="ai-quick-btn" data-prompt="請檢視目前 3D 畫面截圖，點評燈光、構圖與聲學環境配置" data-snap="1">📸 診斷目前畫面</button>
+          <button class="ai-quick-btn" data-prompt="整理目前 4 組獨立電力迴路的配置與注意事項">⚡ 電力迴路檢查</button>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="ai-messages" class="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-1">
+          <div class="ai-msg-model ai-selectable">
+            嗨！我是你的 <strong class="font-semibold text-white">Gemini Helium 工作室導演</strong>。我可以幫你直接操作 3D 場景（燈光、電動景觀窗、11 層主機拆解、鏡頭機位、螢幕、NAS、MPC 節拍），也可以擷取目前視角做視覺診斷，或提供硬體與 4 組獨立電力迴路的建議。
+          </div>
+        </div>
+
+        <!-- Composer -->
+        <div class="shrink-0 glass-light rounded-xl p-2 space-y-1.5 border-white/15">
+          <textarea id="ai-chat-input" rows="2" placeholder="輸入指令或硬體問題…（Enter 送出 / Shift+Enter 換行）" class="ai-selectable w-full bg-transparent text-xs text-white placeholder-slate-400 resize-none focus:outline-none leading-relaxed"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <button id="ai-snap-toggle" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-medium text-slate-200 cursor-pointer whitespace-nowrap">📸 附帶畫面</button>
+            <button id="ai-send-btn" class="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-violet-500 text-slate-950 font-bold text-[11px] hover:brightness-110 disabled:opacity-50 cursor-pointer whitespace-nowrap">送出</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Bottom Camera Presets Dock -->
+  <nav id="bottom-dock" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 glass rounded-2xl px-2.5 py-1.5 flex items-center gap-1.5 max-w-[96vw] overflow-x-auto no-scrollbar transition-all duration-200" style="touch-action: pan-x;">
+    <button data-cam="overview" class="cam-btn active btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border border-white/10">🏠 全景鳥瞰</button>
+    <button data-cam="center" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border border-white/10">🪑 中央主控桌</button>
+    <button data-cam="monitor" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border border-white/10">📺 螢幕特寫</button>
+    <button data-cam="pc" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border border-white/10">🖥️ 雙卡主機拆解</button>
+    <button data-cam="music" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border border-white/10">🎹 左側音樂創作區</button>
+    <button data-cam="speakers" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border border-white/10">🔊 斜角喇叭聲場</button>
+    <button data-cam="nas" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border border-white/10">💾 NAS / 錄音室</button>
+    <button data-cam="window" class="cam-btn btn-pill px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border border-amber-300/30 text-amber-200">🪟 景觀窗賞景</button>
+  </nav>
+
+</body>
+</html>
