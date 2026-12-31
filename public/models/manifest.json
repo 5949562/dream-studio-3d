@@ -1,0 +1,28 @@
+{
+  "format": "DreamStudio3D_StaticManifest",
+  "version": "3.0",
+  "notes": "將 Tripo3D / Draco 壓縮後的 .glb（建議單檔 1~5 MB、1K~2K 貼圖）放入 public/models/，並把對應槽位的 enabled 改為 true 即可於啟動時自動掛載。使用者拖曳匯入的 IndexedDB 本機記憶優先權高於靜態資產。",
+  "slots": {
+    "chair":       { "enabled": true,  "file": "marsrhino_spyder_rs_chair.glb", "params": { "scale": 1, "rotY": 180, "posX": 0, "posY": 0.004, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "pc":          { "enabled": false, "file": "pc.glb",          "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "monitor":     { "enabled": true,  "file": "lg_ultragear_45_final.glb", "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "genelecPair": { "enabled": false, "file": "genelecPair.glb", "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "amphionPair": { "enabled": false, "file": "amphionPair.glb", "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "avaaPair":    { "enabled": false, "file": "avaaPair.glb",    "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "mpc":         { "enabled": false, "file": "mpc.glb",         "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "nord":        { "enabled": false, "file": "nord.glb",        "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "bhse":        { "enabled": false, "file": "bhse.glb",        "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "crbn2":       { "enabled": false, "file": "crbn2.glb",       "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "diablo":      { "enabled": false, "file": "diablo.glb",      "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "nadac":       { "enabled": false, "file": "nadac.glb",       "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "p20":         { "enabled": false, "file": "p20.glb",         "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "sofa":        { "enabled": false, "file": "sofa.glb",        "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "nas":         { "enabled": false, "file": "nas.glb",         "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "micC800G":    { "enabled": false, "file": "micC800G.glb",    "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } },
+    "micM49V":     { "enabled": false, "file": "micM49V.glb",     "params": { "scale": 1, "rotY": 0, "posX": 0, "posY": 0, "posZ": 0, "brightness": 1, "roughnessOffset": 0 } }
+  },
+  "props": {
+    "keyboard": { "enabled": true, "file": "logitech_g915_x_v3_4k.glb" },
+    "mouse":    { "enabled": true, "file": "logitech_g_pro_x3_superstrike_final.glb" }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "dream-studio-3d",
+  "version": "3.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "node scripts/build-singlefile.mjs",
+    "build:offline": "node scripts/build-offline-full.mjs",
+    "deploy:pages": "node scripts/deploy-gh-pages.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "three": "0.164.1"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "vite": "^5.4.11"
+  }
+}
